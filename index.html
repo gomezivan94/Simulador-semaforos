@@ -155,17 +155,13 @@
   <!-- Controles de archivo y simulación -->
   <div class="toolbar">
     <div class="btn-group">
-      <button class="btn-primary" id="btnAddRow">+ Agregar Movimiento</button>
+      
       <button class="btn-secondary" id="btnLoadExample">Cargar Planilla Ejemplo</button>
       <button class="btn-excel" id="btnExport">Exportar Excel (.xlsx)</button>
       <button class="btn-secondary" id="btnImport">Importar Excel (.xlsx)</button>
       <input type="file" id="fileInput" accept=".xlsx, .xls" style="display:none;">
     </div>
-    <div class="btn-group">
-      <button class="btn-success" id="btnPlay">▶ Iniciar Simulación</button>
-      <button class="btn-warning" id="btnPause" disabled>⏸ Pausar</button>
-      <button class="btn-secondary" id="btnStop">⏹ Detener</button>
-    </div>
+    
   </div>
 
   <!-- Datos superiores de la planilla -->
@@ -246,6 +242,7 @@
           <tbody id="planBody">
             <!-- Filas de movimientos generadas por script.js -->
           </tbody>
+          <button class="btn-primary" id="btnAddRow">+ Agregar Movimiento</button>
           <tfoot>
             <tr class="tc-footer">
               <td colspan="9" style="text-align: right; padding-right: 16px;">TC (Tiempo de Ciclo Total)</td>
@@ -260,6 +257,11 @@
     <!-- Simulador Visual -->
     <div class="card">
       <div class="card-title">SIMULADOR EN TIEMPO REAL (8 FASES)</div>
+      <div class="btn-group">
+        <button class="btn-success" id="btnPlay">▶ Iniciar Simulación</button>
+        <button class="btn-warning" id="btnPause" disabled>⏸ Pausar</button>
+        <button class="btn-secondary" id="btnStop">⏹ Detener</button>
+      </div>
       <div style="padding: 14px;">
         <div class="sim-status">
           <div class="sim-metrics">
