@@ -8,11 +8,11 @@ const ESTADOS = [
   { code: 'A', label: 'A' }
 ];
 
-// Datos exactos extraídos de la planilla compartida (Municipalidad de San Miguel)
+// Datos exactos extraídos de la planilla compartida (Municipalidad de Malvinas Argentinas
 const PLAN_EJEMPLO = {
   header: {
     idNum: '7',
-    modelo: '',
+    modelo: 'Tecnotrans F6',
     direccion: '',
     cantMovs: 3,
     fasesUso: 4,
@@ -121,12 +121,10 @@ function renderizarTablaMovimientos() {
     const tr = document.createElement('tr');
     tr.id = `mov_row_${rowIdx}`;
 
-    // Número de movimiento (1, 2, 3...)
     const tdNum = document.createElement('td');
     tdNum.innerHTML = `<strong>${rowIdx + 1}</strong>`;
     tr.appendChild(tdNum);
 
-    // Columnas F1 a F8
     for (let f = 0; f < 8; f++) {
       const td = document.createElement('td');
       const select = document.createElement('select');
@@ -152,7 +150,6 @@ function renderizarTablaMovimientos() {
       tr.appendChild(td);
     }
 
-    // Columna T (Seg)
     const tdTime = document.createElement('td');
     const inputTime = document.createElement('input');
     inputTime.type = 'number';
@@ -168,7 +165,6 @@ function renderizarTablaMovimientos() {
     tdTime.appendChild(inputTime);
     tr.appendChild(tdTime);
 
-    // Botón eliminar fila
     const tdDel = document.createElement('td');
     const btnDel = document.createElement('button');
     btnDel.className = 'btn-danger';
@@ -220,11 +216,9 @@ function aplicarEstadosSemaforos(estadosFila) {
     const gBulb = document.getElementById(`bulb_g_${i}`);
     const tag = document.getElementById(`sim_tag_${i}`);
 
-    // Atenuar visualmente las fases fuera de uso
     unit.classList.toggle('disabled-phase', i >= fasesEnUso);
     tag.textContent = estado;
 
-    // Resetear luces
     rBulb.classList.remove('on');
     yBulb.classList.remove('on');
     gBulb.classList.remove('on');
@@ -280,7 +274,6 @@ function iniciarSimulacion() {
 
   actualizarVistaSimulacion();
 
-  // Intervalo de parpadeo para VTN (500ms)
   clearInterval(blinkInterval);
   blinkInterval = setInterval(() => {
     blinkState = !blinkState;
@@ -289,7 +282,6 @@ function iniciarSimulacion() {
     }
   }, 500);
 
-  // Intervalo principal de 1 segundo por paso de tiempo
   clearInterval(simInterval);
   simInterval = setInterval(() => {
     secondsLeftInRow--;
@@ -364,7 +356,7 @@ function actualizarVistaSimulacion() {
   aplicarEstadosSemaforos(movActual.estados);
 }
 
-// 7. Carga, Exportación e Importación en Excel (.xlsx)
+// 7. Carga, Exportación e Importación en Excel (.xlsx) con diseño idéntico a la foto
 function cargarDatos(data) {
   detenerSimulacion();
 
@@ -412,80 +404,238 @@ function exportarExcel() {
     fecha: document.getElementById('fecha').value
   };
 
-  // Construcción de filas siguiendo el diseño exacto de la planilla
+  // Paleta de colores idéntica a la planilla impresa (celeste institucional + amarillo sincronismo)
+  const borderThin = { style: 'thin', color: { rgb: '5A7D9A' } };
+  const allBorders = { top: borderThin, bottom: borderThin, left: borderThin, right: borderThin };
+
+  const stBanner = {
+    font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: '0F172A' } },
+    fill: { fgColor: { rgb: '9BC2E6' } },
+    alignment: { horizontal: 'center', vertical: 'center' },
+    border: allBorders
+  };
+
+  const stSectionHeader = {
+    font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } },
+    fill: { fgColor: { rgb: '9BC2E6' } },
+    alignment: { horizontal: 'center', vertical: 'center' },
+    border: allBorders
+  };
+
+  const stLabelLeft = {
+    font: { name: 'Calibri', sz: 10, bold: false, color: { rgb: '0F172A' } },
+    fill: { fgColor: { rgb: 'D9E1F2' } },
+    alignment: { horizontal: 'left', vertical: 'center', indent: 1 },
+    border: allBorders
+  };
+
+  const stLabelBoldLeft = {
+    font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } },
+    fill: { fgColor: { rgb: 'D9E1F2' } },
+    alignment: { horizontal: 'left', vertical: 'center', indent: 1 },
+    border: allBorders
+  };
+
+  const stValueCenter = {
+    font: { name: 'Calibri', sz: 10, bold: false, color: { rgb: '0F172A' } },
+    fill: { fgColor: { rgb: 'D9E1F2' } },
+    alignment: { horizontal: 'center', vertical: 'center' },
+    border: allBorders
+  };
+
+  const stValueYellow = {
+    font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } },
+    fill: { fgColor: { rgb: 'FFE699' } },
+    alignment: { horizontal: 'center', vertical: 'center' },
+    border: allBorders
+  };
+
+  const stTableHeader = {
+    font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } },
+    fill: { fgColor: { rgb: '9BC2E6' } },
+    alignment: { horizontal: 'center', vertical: 'center' },
+    border: allBorders
+  };
+
+  const stRowIndex = {
+    font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } },
+    fill: { fgColor: { rgb: '9BC2E6' } },
+    alignment: { horizontal: 'center', vertical: 'center' },
+    border: allBorders
+  };
+
+  const stCellData = {
+    font: { name: 'Calibri', sz: 10, bold: false, color: { rgb: '0F172A' } },
+    fill: { fgColor: { rgb: 'D9E1F2' } },
+    alignment: { horizontal: 'center', vertical: 'center' },
+    border: allBorders
+  };
+
+  const stTCLabel = {
+    font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: '0F172A' } },
+    fill: { fgColor: { rgb: '9BC2E6' } },
+    alignment: { horizontal: 'center', vertical: 'center' },
+    border: allBorders
+  };
+
+  const stTCValue = {
+    font: { name: 'Calibri', sz: 12, bold: true, color: { rgb: '0F172A' } },
+    fill: { fgColor: { rgb: '9BC2E6' } },
+    alignment: { horizontal: 'center', vertical: 'center' },
+    border: allBorders
+  };
+
+  const stFooter = {
+    font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } },
+    fill: { fgColor: { rgb: 'D9E1F2' } },
+    alignment: { horizontal: 'center', vertical: 'center' },
+    border: allBorders
+  };
+
+  // Construcción de la matriz de datos (10 columnas: A hasta J)
   const wsData = [
-    ['MUNICIPALIDAD DE MALVINAS ARGENTINAS'],                                              // Fila 1 (idx 0)
-    ['REGISTRO DE PLANES DE TIEMPOS'],                                            // Fila 2 (idx 1)
-    [],                                                                           // Fila 3 (idx 2)
-    ['ID N°', '', '', h.idNum],                                                   // Fila 4 (idx 3)
-    ['Modelo de Controlador', '', '', h.modelo],                                  // Fila 5 (idx 4)
-    ['Dirección', '', '', h.direccion],                                           // Fila 6 (idx 5)
-    ['Cantidad de Movimientos Programados', '', '', h.cantMovs],                  // Fila 7 (idx 6)
-    ['Cantidad de Fases en Uso', '', '', h.fasesUso],                             // Fila 8 (idx 7)
-    ['Detección apertura de puerta ?', '', '', h.puerta],                         // Fila 9 (idx 8)
-    [],                                                                           // Fila 10 (idx 9)
-    ['Fases'],                                                                    // Fila 11 (idx 10)
-    ['Descripción de la Fase 1:', '', '', fasesDesc[0] || ''],                    // Fila 12 (idx 11)
-    ['Descripción de la Fase 2:', '', '', fasesDesc[1] || ''],                    // Fila 13 (idx 12)
-    ['Descripción de la Fase 3:', '', '', fasesDesc[2] || ''],                    // Fila 14 (idx 13)
-    ['Descripción de la Fase 4:', '', '', fasesDesc[3] || ''],                    // Fila 15 (idx 14)
-    ['Descripción de la Fase 5:', '', '', fasesDesc[4] || ''],                    // Fila 16 (idx 15)
-    ['Descripción de la Fase 6:', '', '', fasesDesc[5] || ''],                    // Fila 17 (idx 16)
-    ['Descripción de la Fase 7:', '', '', fasesDesc[6] || ''],                    // Fila 18 (idx 17)
-    ['Descripción de la Fase 8:', '', '', fasesDesc[7] || ''],                    // Fila 19 (idx 18)
-    [],                                                                           // Fila 20 (idx 19)
-    ['Modo RTR'],                                                                 // Fila 21 (idx 20)
-    ['Habilitación', '', '', h.habilitacion],                                     // Fila 22 (idx 21)
-    ['Momento/Sincronismo:', '', '', h.sincronismo],                              // Fila 23 (idx 22)
-    ['Espera:', '', '', h.espera],                                                // Fila 24 (idx 23)
-    [],                                                                           // Fila 25 (idx 24)
-    ['NUMERO DEL PLAN DE TIEMPOS:', '', '', '', '', '', '', '', '', h.numPlan],   // Fila 26 (idx 25)
-    [],                                                                           // Fila 27 (idx 26)
-    ['DETALLE DEL PLAN DE TIEMPOS'],                                              // Fila 28 (idx 27)
-    ['I', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'T (Seg)']              // Fila 29 (idx 28)
+    ['MUNICIPALIDAD DE MALVINAS ARGENTINAS', '', '', '', '', '', '', '', '', ''],            // r: 0
+    [],                                                                              // r: 1 (separador)
+    ['REGISTRO DE PLANES DE TIEMPOS', '', '', '', '', '', '', '', '', ''],          // r: 2
+    [],                                                                              // r: 3 (separador)
+    ['ID N°', '', '', h.idNum, '', '', '', '', '', ''],                              // r: 4
+    ['Modelo de Controlador', '', '', h.modelo, '', '', '', '', '', ''],             // r: 5
+    ['Dirección', '', '', h.direccion, '', '', '', '', '', ''],                      // r: 6
+    ['Cantidad de Movimientos Programados', '', '', h.cantMovs, '', '', '', '', '', ''], // r: 7
+    ['Cantidad de Fases en Uso', '', '', h.fasesUso, '', '', '', '', '', ''],        // r: 8
+    ['Detección apertura de puerta ?', '', '', h.puerta, '', '', '', '', '', ''],    // r: 9
+    [],                                                                              // r: 10
+    ['Fases', '', '', '', '', '', '', '', '', ''],                                   // r: 11
+    ['Descripción de la Fase 1:', '', '', fasesDesc[0] || '', '', '', '', '', '', ''], // r: 12
+    ['Descripción de la Fase 2:', '', '', fasesDesc[1] || '', '', '', '', '', '', ''], // r: 13
+    ['Descripción de la Fase 3:', '', '', fasesDesc[2] || '', '', '', '', '', '', ''], // r: 14
+    ['Descripción de la Fase 4:', '', '', fasesDesc[3] || '', '', '', '', '', '', ''], // r: 15
+    ['Descripción de la Fase 5:', '', '', fasesDesc[4] || '', '', '', '', '', '', ''], // r: 16
+    ['Descripción de la Fase 6:', '', '', fasesDesc[5] || '', '', '', '', '', '', ''], // r: 17
+    ['Descripción de la Fase 7:', '', '', fasesDesc[6] || '', '', '', '', '', '', ''], // r: 18
+    ['Descripción de la Fase 8:', '', '', fasesDesc[7] || '', '', '', '', '', '', ''], // r: 19
+    [],                                                                              // r: 20
+    ['Modo RTR', '', '', '', '', '', '', '', '', ''],                                // r: 21
+    ['Habilitación', '', '', h.habilitacion, '', '', '', '', '', ''],                // r: 22
+    ['Momento/Sincronismo:', '', '', h.sincronismo, '', '', '', '', '', ''],         // r: 23
+    ['Espera:', '', '', h.espera, '', '', '', '', '', ''],                           // r: 24
+    [],                                                                              // r: 25
+    ['NUMERO DEL PLAN DE TIEMPOS:', '', '', '', '', '', '', '', '', h.numPlan],      // r: 26
+    [],                                                                              // r: 27
+    ['DETALLE DEL PLAN DE TIEMPOS', '', '', '', '', '', '', '', '', ''],            // r: 28
+    ['I', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'T (Seg)']                 // r: 29
   ];
 
-  const startMovRowExcel = wsData.length + 1; // Fila 30 en Excel
+  const startMovRowIdx = wsData.length; // r: 30 (fila 31 en Excel)
 
   movimientos.forEach((mov, idx) => {
     const filaEstados = mov.estados.map(e => (e === '-' ? '' : e));
     wsData.push([idx + 1, ...filaEstados, Number(mov.tiempo) || 0]);
   });
 
-  const endMovRowExcel = wsData.length;
+  const endMovRowIdx = wsData.length - 1;
+  const tcRowIdx = wsData.length;
   const tcTotal = actualizarTiempoCiclo();
 
-  // Fila final con TC y fórmula dinámica de Excel =SUM(J30:J41)
-  wsData.push(['', '', '', '', '', '', '', '', 'TC', { t: 'n', v: tcTotal, f: `SUM(J${startMovRowExcel}:J${endMovRowExcel})` }]);
+  // Fila de TC con fórmula =SUM(J31:J42)
+  wsData.push([
+    '', '', '', '', '', '', '', '', 'TC',
+    { t: 'n', v: tcTotal, f: `SUM(J${startMovRowIdx + 1}:J${endMovRowIdx + 1})` }
+  ]);
+
+  const spacerFooterIdx = wsData.length;
   wsData.push([]);
-  wsData.push(['RELEVAMIENTO', '', '', 'MODIFICACIÓN', '', '', 'PREPARO']);
-  wsData.push([h.relevamiento, '', '', '', '', '', '']);
-  wsData.push([`Fecha: ${h.fecha}`, '', '', 'Fecha:', '', '', 'Fecha:']);
+
+  const footerStartIdx = wsData.length;
+  wsData.push(['RELEVAMIENTO', '', '', 'MODIFICACIÓN', '', '', 'PREPARO', '', '', '']);
+  wsData.push([h.relevamiento, '', '', '', '', '', '', '', '', '']);
+  wsData.push([`Fecha: ${h.fecha}`, '', '', 'Fecha:', '', '', 'Fecha:', '', '', '']);
 
   const ws = XLSX.utils.aoa_to_sheet(wsData);
 
-  // Combinar celdas para imitar la estructura de la planilla
+  // Helper para aplicar un estilo a un rango de celdas
+  const pintarRango = (r1, c1, r2, c2, estilo) => {
+    for (let r = r1; r <= r2; r++) {
+      for (let c = c1; c <= c2; c++) {
+        const ref = XLSX.utils.encode_cell({ r, c });
+        if (!ws[ref]) ws[ref] = { t: 's', v: '' };
+        ws[ref].s = estilo;
+      }
+    }
+  };
+
+  // Aplicar estilos a encabezados y bloques superiores
+  pintarRango(0, 0, 0, 9, stBanner);
+  pintarRango(2, 0, 2, 9, stBanner);
+  pintarRango(11, 0, 11, 9, stSectionHeader);
+  pintarRango(21, 0, 21, 9, stSectionHeader);
+  pintarRango(28, 0, 28, 9, stSectionHeader);
+
+  // Filas de formulario (etiqueta A:C y valor D:J)
+  const filasFormulario = [4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 22, 23, 24];
+  filasFormulario.forEach(r => {
+    pintarRango(r, 0, r, 2, stLabelLeft);
+    pintarRango(r, 3, r, 9, r === 23 ? stValueYellow : stValueCenter);
+  });
+
+  // Fila NUMERO DEL PLAN DE TIEMPOS
+  pintarRango(26, 0, 26, 8, stLabelBoldLeft);
+  pintarRango(26, 9, 26, 9, stValueCenter);
+
+  // Cabecera de la tabla de tiempos (I, F1..F8, T (Seg))
+  pintarRango(29, 0, 29, 9, stTableHeader);
+
+  // Filas de movimientos
+  for (let r = startMovRowIdx; r <= endMovRowIdx; r++) {
+    pintarRango(r, 0, r, 0, stRowIndex);
+    pintarRango(r, 1, r, 9, stCellData);
+  }
+
+  // Fila de TC
+  pintarRango(tcRowIdx, 8, tcRowIdx, 8, stTCLabel);
+  pintarRango(tcRowIdx, 9, tcRowIdx, 9, stTCValue);
+
+  // Bloque de firmas inferior
+  pintarRango(footerStartIdx, 0, footerStartIdx + 2, 9, stFooter);
+
+  // Combinaciones de celdas (Merges)
   ws['!merges'] = [
     { s: { r: 0, c: 0 }, e: { r: 0, c: 9 } },
-    { s: { r: 1, c: 0 }, e: { r: 1, c: 9 } },
-    { s: { r: 10, c: 0 }, e: { r: 10, c: 9 } },
-    { s: { r: 20, c: 0 }, e: { r: 20, c: 9 } },
-    { s: { r: 27, c: 0 }, e: { r: 27, c: 9 } }
+    { s: { r: 2, c: 0 }, e: { r: 2, c: 9 } },
+    { s: { r: 11, c: 0 }, e: { r: 11, c: 9 } },
+    { s: { r: 21, c: 0 }, e: { r: 21, c: 9 } },
+    { s: { r: 26, c: 0 }, e: { r: 26, c: 8 } },
+    { s: { r: 28, c: 0 }, e: { r: 28, c: 9 } },
+    // Bloques de firmas (3 columnas cada uno + ajuste final)
+    { s: { r: footerStartIdx, c: 0 }, e: { r: footerStartIdx, c: 2 } },
+    { s: { r: footerStartIdx, c: 3 }, e: { r: footerStartIdx, c: 5 } },
+    { s: { r: footerStartIdx, c: 6 }, e: { r: footerStartIdx, c: 9 } },
+    { s: { r: footerStartIdx + 1, c: 0 }, e: { r: footerStartIdx + 1, c: 2 } },
+    { s: { r: footerStartIdx + 1, c: 3 }, e: { r: footerStartIdx + 1, c: 5 } },
+    { s: { r: footerStartIdx + 1, c: 6 }, e: { r: footerStartIdx + 1, c: 9 } },
+    { s: { r: footerStartIdx + 2, c: 0 }, e: { r: footerStartIdx + 2, c: 2 } },
+    { s: { r: footerStartIdx + 2, c: 3 }, e: { r: footerStartIdx + 2, c: 5 } },
+    { s: { r: footerStartIdx + 2, c: 6 }, e: { r: footerStartIdx + 2, c: 9 } }
   ];
 
-  // Combinar etiquetas y valores en los bloques superiores (A:C y D:J)
-  const filasBloqueSuperior = [3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18, 21, 22, 23];
-  filasBloqueSuperior.forEach(r => {
+  filasFormulario.forEach(r => {
     ws['!merges'].push({ s: { r, c: 0 }, e: { r, c: 2 } });
     ws['!merges'].push({ s: { r, c: 3 }, e: { r, c: 9 } });
   });
-  ws['!merges'].push({ s: { r: 25, c: 0 }, e: { r: 25, c: 8 } });
 
-  // Ancho de columnas
+  // Ancho de columnas y alto de filas para que quede listo para imprimir en A4 vertical
   ws['!cols'] = [
-    { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 },
-    { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 14 }
+    { wch: 11 }, { wch: 11 }, { wch: 11 }, { wch: 11 }, { wch: 11 },
+    { wch: 11 }, { wch: 11 }, { wch: 11 }, { wch: 11 }, { wch: 13 }
   ];
+
+  ws['!rows'] = [];
+  ws['!rows'][0] = { hpt: 24 };
+  ws['!rows'][1] = { hpt: 8 };
+  ws['!rows'][2] = { hpt: 22 };
+  ws['!rows'][3] = { hpt: 8 };
+  ws['!rows'][tcRowIdx] = { hpt: 22 };
+  ws['!rows'][spacerFooterIdx] = { hpt: 10 };
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, `Plan_${h.numPlan}`);
@@ -509,7 +659,6 @@ function importarExcel(file) {
         return alert('El archivo Excel no tiene el formato de planilla Tecnotrans válido.');
       }
 
-      // Extraer movimientos hasta encontrar la fila 'TC' o el fin de los datos
       const movsImportados = [];
       for (let i = tableHeaderIdx + 1; i < rows.length; i++) {
         const r = rows[i];
@@ -529,7 +678,6 @@ function importarExcel(file) {
         return alert('No se encontraron movimientos con tiempos válidos en el Excel.');
       }
 
-      // Helper para leer campos de la cabecera por etiqueta
       const buscarValor = (etiqueta) => {
         const fila = rows.find(r => String(r[0]).toLowerCase().includes(etiqueta.toLowerCase()));
         if (!fila) return '';
@@ -543,6 +691,7 @@ function importarExcel(file) {
 
       const filaFecha = rows.find(r => String(r[0]).startsWith('Fecha:'));
       const fechaLimpiada = filaFecha ? String(filaFecha[0]).replace('Fecha:', '').trim() : '';
+      const relIdx = rows.findIndex(r => String(r[0]).trim() === 'RELEVAMIENTO');
 
       cargarDatos({
         header: {
@@ -556,7 +705,7 @@ function importarExcel(file) {
           sincronismo: parseInt(buscarValor('Momento/Sincronismo'), 10) || 0,
           espera: parseInt(buscarValor('Espera'), 10) || 0,
           numPlan: parseInt(buscarValor('NUMERO DEL PLAN'), 10) || 1,
-          relevamiento: rows[rows.findIndex(r => String(r[0]) === 'RELEVAMIENTO') + 1]?.[0] || '',
+          relevamiento: relIdx !== -1 && rows[relIdx + 1] ? String(rows[relIdx + 1][0] || '') : '',
           fecha: fechaLimpiada
         },
         fasesDesc: descImportadas,
