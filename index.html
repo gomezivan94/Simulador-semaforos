@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor y Simulador de Planes de Tiempos - Tecnotrans</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --header-bg: #dbeafe;
+      --header-text: #1e3a8a;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+    .container { max-width: 1350px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+    /* Encabezado institucional */
+    .header-box {
+      background: var(--card); border: 2px solid #94a3b8; border-radius: 8px;
+      padding: 16px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .header-box h1 { margin: 0 0 6px; font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .header-box h2 {
+      margin: 0; font-size: 1.05rem; background: var(--header-bg); color: var(--header-text);
+      padding: 6px; border-radius: 4px; border: 1px solid #93c5fd;
+    }
+
+    /* Barra de herramientas */
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+      background: var(--card); padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      padding: 8px 14px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;
+      font-size: 0.9rem; transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-excel { background: #0f766e; color: #fff; }
+    .btn-excel:hover { background: #115e59; }
+    .btn-warning { background: #ea580c; color: #fff; }
+    .btn-warning:hover { background: #c2410c; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger { background: #dc2626; color: #fff; padding: 4px 8px; font-size: 0.8rem; }
+
+    /* Grid superior de datos */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card-title {
+      background: var(--header-bg); color: var(--header-text); font-weight: 700;
+      padding: 8px 12px; border-bottom: 1px solid #93c5fd; text-align: center; font-size: 0.95rem;
+    }
+    .form-table { width: 100%; border-collapse: collapse; }
+    .form-table td { border-bottom: 1px solid var(--border); padding: 6px 10px; font-size: 0.9rem; }
+    .form-table td:first-child { font-weight: 600; width: 52%; background: #f8fafc; }
+    .form-table input, .form-table select {
+      width: 100%; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.9rem;
+    }
+
+    /* Layout principal: Tabla + Simulador */
+    .main-workspace { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 1050px) { .main-workspace { grid-template-columns: 1fr; } }
+
+    /* Tabla de movimientos */
+    .seq-table { width: 100%; border-collapse: collapse; text-align: center; }
+    .seq-table th {
+      background: var(--header-bg); color: var(--header-text); padding: 8px 4px;
+      border: 1px solid #93c5fd; font-size: 0.9rem;
+    }
+    .seq-table td { border: 1px solid var(--border); padding: 4px; }
+    .seq-table tr.active-row { background: #fef08a !important; outline: 2px solid #eab308; }
+    .seq-table tr:nth-child(even) { background: #f8fafc; }
+    .seq-table select.state-select {
+      width: 100%; padding: 5px 2px; font-weight: 700; border-radius: 4px;
+      border: 1px solid #94a3b8; text-align: center; cursor: pointer;
+    }
+    .seq-table input.time-input {
+      width: 65px; padding: 5px; text-align: center; font-weight: 700;
+      border: 1px solid #94a3b8; border-radius: 4px;
+    }
+
+    /* Colores visuales en los selectores */
+    .st-R { background-color: #fee2e2; color: #991b1b; }
+    .st-RA { background-color: #ffedd5; color: #9a3412; }
+    .st-V { background-color: #dcfce7; color: #166534; }
+    .st-VTN { background-color: #bbf7d0; color: #14532d; border-style: dashed !important; }
+    .st-A { background-color: #fef9c3; color: #854d0e; }
+    .st-OFF { background-color: #f1f5f9; color: #64748b; }
+
+    .tc-footer td { background: #e2e8f0; font-weight: 800; font-size: 1rem; padding: 8px; }
+
+    /* Simulador de Semáforos */
+    .sim-status {
+      background: #0f172a; color: #f8fafc; padding: 14px; border-radius: 8px;
+      margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .sim-metrics { display: flex; gap: 18px; }
+    .metric span { display: block; font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; }
+    .metric strong { font-size: 1.35rem; color: #38bdf8; }
+
+    .lights-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 14px;
+    }
+    .traffic-unit {
+      background: #1e293b; border-radius: 10px; padding: 10px 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      border: 2px solid #334155; transition: opacity 0.2s;
+    }
+    .traffic-unit.disabled-phase { opacity: 0.35; }
+    .phase-badge { color: #f8fafc; font-weight: 700; font-size: 0.9rem; }
+    .phase-desc-label {
+      color: #cbd5e1; font-size: 0.72rem; text-align: center; height: 28px;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .housing {
+      background: #090d16; padding: 8px; border-radius: 14px;
+      display: flex; flex-direction: column; gap: 8px; border: 1px solid #475569;
+    }
+    .bulb {
+      width: 34px; height: 34px; border-radius: 50%; background: #262626;
+      transition: background 0.1s, box-shadow 0.1s;
+    }
+    .bulb.red.on { background: #ef4444; box-shadow: 0 0 16px #ef4444, inset 0 0 6px #fca5a5; }
+    .bulb.yellow.on { background: #eab308; box-shadow: 0 0 16px #eab308, inset 0 0 6px #fef08a; }
+    .bulb.green.on { background: #22c55e; box-shadow: 0 0 16px #22c55e, inset 0 0 6px #86efac; }
+    .state-tag {
+      background: #334155; color: #e2e8f0; font-size: 0.75rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 4px; min-width: 42px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Encabezado -->
+  <div class="header-box">
+    <h1>Municipalidad de Malvinas Argentinas</h1>
+    <h2>REGISTRO Y SIMULADOR DE PLANES DE TIEMPOS</h2>
+  </div>
+
+  <!-- Controles de archivo y simulación -->
+  <div class="toolbar">
+    <div class="btn-group">
+      <button class="btn-primary" id="btnAddRow">+ Agregar Movimiento</button>
+      <button class="btn-secondary" id="btnLoadExample">Cargar Planilla Ejemplo</button>
+      <button class="btn-excel" id="btnExport">Exportar Excel (.xlsx)</button>
+      <button class="btn-secondary" id="btnImport">Importar Excel (.xlsx)</button>
+      <input type="file" id="fileInput" accept=".xlsx, .xls" style="display:none;">
+    </div>
+    <div class="btn-group">
+      <button class="btn-success" id="btnPlay">▶ Iniciar Simulación</button>
+      <button class="btn-warning" id="btnPause" disabled>⏸ Pausar</button>
+      <button class="btn-secondary" id="btnStop">⏹ Detener</button>
+    </div>
+  </div>
+
+  <!-- Datos superiores de la planilla -->
+  <div class="grid-3">
+    <!-- Datos generales -->
+    <div class="card">
+      <div class="card-title">Datos del Controlador</div>
+      <table class="form-table">
+        <tr><td>ID N°</td><td><input type="text" id="idNum" value="7"></td></tr>
+        <tr>
+          <td>Modelo de Controlador</td>
+          <td>
+            <select id="modelo">
+              <option value="Tecnotrans F6" selected>Tecnotrans F6</option>
+              <option value="Tecnotrans RF8">Tecnotrans RF8</option>
+            </select>
+          </td>
+        </tr>
+        <tr><td>Dirección</td><td><input type="text" id="direccion" value="Gral Pico"></td></tr>
+        <tr><td>Cant. Movimientos Prog.</td><td><input type="number" id="cantMovs" value="3" min="1"></td></tr>
+        <tr><td>Cantidad de Fases en Uso</td><td><input type="number" id="fasesUso" value="4" min="1" max="8"></td></tr>
+        <tr>
+          <td>Detección apertura puerta</td>
+          <td>
+            <select id="puerta">
+              <option value="No" selected>No</option>
+              <option value="Si">Sí</option>
+            </select>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Descripción de Fases F1 a F8 -->
+    <div class="card">
+      <div class="card-title">Descripción de Fases (F1 - F8)</div>
+      <table class="form-table" id="fasesDescTable">
+        <!-- Generado dinámicamente por script.js -->
+      </table>
+    </div>
+
+    <!-- Modo RTR y Pie de planilla -->
+    <div class="card">
+      <div class="card-title">Modo RTR y Registro</div>
+      <table class="form-table">
+        <tr><td>Habilitación</td><td><input type="text" id="habilitacion" value="Plan Fijo"></td></tr>
+        <tr><td>Momento / Sincronismo</td><td><input type="number" id="sincronismo" value="66"></td></tr>
+        <tr><td>Espera</td><td><input type="number" id="espera" value="27"></td></tr>
+        <tr><td>NÚMERO DE PLAN</td><td><input type="number" id="numPlan" value="1" min="1"></td></tr>
+        <tr><td>Relevamiento</td><td><input type="text" id="relevamiento" value="Franco - Brian"></td></tr>
+        <tr><td>Fecha</td><td><input type="text" id="fecha" value="30/10/26"></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Área principal: Tabla de intervalos y Simulador -->
+  <div class="main-workspace">
+    <!-- Detalle del plan de tiempos -->
+    <div class="card">
+      <div class="card-title">DETALLE DEL PLAN DE TIEMPOS</div>
+      <div style="overflow-x: auto;">
+        <table class="seq-table">
+          <thead>
+            <tr>
+              <th style="width: 45px;">Mov.</th>
+              <th>F1</th>
+              <th>F2</th>
+              <th>F3</th>
+              <th>F4</th>
+              <th>F5</th>
+              <th>F6</th>
+              <th>F7</th>
+              <th>F8</th>
+              <th style="width: 85px;">T (Seg)</th>
+              <th style="width: 45px;">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="planBody">
+            <!-- Filas de movimientos generadas por script.js -->
+          </tbody>
+          <tfoot>
+            <tr class="tc-footer">
+              <td colspan="9" style="text-align: right; padding-right: 16px;">TC (Tiempo de Ciclo Total)</td>
+              <td id="totalCycleCell">0</td>
+              <td>seg</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Simulador Visual -->
+    <div class="card">
+      <div class="card-title">SIMULADOR EN TIEMPO REAL (8 FASES)</div>
+      <div style="padding: 14px;">
+        <div class="sim-status">
+          <div class="sim-metrics">
+            <div class="metric">
+              <span>Movimiento Actual</span>
+              <strong id="simCurrentMov">-</strong>
+            </div>
+            <div class="metric">
+              <span>Restante Mov.</span>
+              <strong id="simRemainingTime">0s</strong>
+            </div>
+            <div class="metric">
+              <span>Ciclo (TC)</span>
+              <strong id="simCycleProgress">0 / 0s</strong>
+            </div>
+          </div>
+          <div style="text-align: right; font-size: 0.8rem; color: #94a3b8;">
+            Estado: <b id="simStatusText" style="color:#f8fafc;">Detenido</b>
+          </div>
+        </div>
+
+        <div class="lights-grid" id="simLightsGrid">
+          <!-- 8 semáforos generados por script.js -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Librería SheetJS para generar y leer archivos Excel (.xlsx) -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
